@@ -1,150 +1,77 @@
 # RecetaYa - API Gateway
 
-API Gateway desarrollado con Java 17 y Spring Boot
-para la Evaluacion Parcial 2 de RecetaYa.
+Evaluación Parcial 3 - Java: Diseño y Construcción de Soluciones Nativas en Nube.
 
 ## Funcionalidades
 
-- Centralizar las peticiones a los microservicios.
-- Enrutar solicitudes REST.
-- Validar tokens JWT.
-- Controlar el acceso segun roles.
-- Proteger operaciones de usuarios, recetas,
-  inventario y dispensaciones.
+- Enrutamiento hacia los microservicios.
+- Autenticación JWT y control de acceso por roles.
+- Descubrimiento de servicios mediante Eureka.
+- Balanceo de carga mediante Spring Cloud LoadBalancer.
+- Configuración centralizada de Docker Compose.
 
-## Tecnologias
+## Arquitectura
 
-- Java 17.
-- Spring Boot.
-- Spring Security.
-- JWT.
-- Maven Wrapper.
+| Componente | Puerto |
+|---|---:|
+| API Gateway | 8080 |
+| Usuarios | 8081 |
+| Recetas | 8082 |
+| Inventario | 8083 |
+| Dispensación | 8084 |
+| Eureka | 8761 |
+| MySQL | 3306 |
+
+Los cuatro microservicios de negocio utilizan bases de datos independientes dentro de una instancia MySQL 8.4.
+
+En Docker Compose, únicamente Gateway y Eureka publican puertos en localhost.
 
 ## Requisitos
 
 - JDK 17 o compatible.
-- Git.
-- Puerto 8080 disponible.
-- Postman para realizar pruebas.
+- Git y Maven Wrapper.
+- Docker y Docker Compose.
 
-## Clonar el repositorio
+## Instalación
 
-git clone https://github.com/CatrinaMedina/recetayaapigateway.git
+Clonar los repositorios de RecetaYa utilizando la rama feature/ev3 dentro de un mismo directorio.
 
-cd recetayaapigateway
+Desde el directorio que contiene los repositorios:
 
-## Compilar y generar el JAR
+```bash
+for servicio in apigateway usuarios recetas inventario dispensacion; do
+    (
+        cd "recetaya$servicio"
+        bash mvnw clean package &&
+        docker build -t "recetaya-$servicio:ev3" .
+    ) || exit 1
+done
 
-Desde Git Bash:
+(
+    cd recetayaeureka
+    bash ../recetayaapigateway/mvnw clean package &&
+    docker build -t recetaya-eureka:ev3 .
+)
+```
 
-./mvnw clean package
+En recetayaapigateway, crear el archivo .env a partir de .env.example y configurar contraseñas seguras y JWT_SECRET en Base64.
 
-Si la compilacion termina correctamente,
-aparecera BUILD SUCCESS.
+```bash
+docker compose up -d
+docker compose ps
+```
 
-El archivo JAR se genera en target.
+## Acceso
 
-## Ejecutar localmente
+- API Gateway: http://localhost:8080
+- Eureka: http://localhost:8761
 
-./mvnw spring-boot:run
+El inicio de sesión se realiza mediante POST /usuarios/login.
 
-El Gateway funciona en:
+Las solicitudes protegidas requieren el encabezado Authorization: Bearer TOKEN_JWT.
 
-http://localhost:8080
+## Estado de implementación
 
-## Microservicios conectados
+Docker Compose, MySQL, Eureka y comunicación REST comprobados localmente.
 
-Los servicios de RecetaYa utilizan:
-
-- Usuarios: puerto 8081.
-- Recetas: puerto 8082.
-- Inventario: puerto 8083.
-- Dispensacion: puerto 8084.
-- API Gateway: puerto 8080.
-
-Los microservicios correspondientes deben
-estar ejecutandose para procesar sus rutas.
-
-## Arquitectura
-
-- RecetayaapigatewayApplication:
-  punto de inicio de la aplicacion.
-- SecurityConfig:
-  configuracion de seguridad y accesos.
-- JwtAuthFilter:
-  filtro de autenticacion JWT.
-- JwtUtils:
-  utilidades para validar tokens.
-- application.properties:
-  configuracion del Gateway y sus rutas.
-
-## Rutas principales
-
-- /usuarios
-- /usuarios/login
-- /roles
-- /recetas
-- /medicamentos
-- /sucursales
-- /inventario
-- /dispensaciones
-
-## Autenticacion JWT
-
-El inicio de sesion se realiza mediante:
-
-POST http://localhost:8080/usuarios/login
-
-El token obtenido debe enviarse en
-las solicitudes protegidas utilizando:
-
-Authorization: Bearer TOKEN_JWT
-
-El Gateway valida el token y los permisos
-antes de permitir el acceso.
-
-La propiedad jwt.secret debe ser compatible
-con la configuracion del microservicio Usuarios.
-
-## Control de acceso por roles
-
-MEDICO:
-- Consultar recetas.
-- Crear, actualizar y eliminar recetas.
-- Consultar medicamentos e inventario.
-
-FARMACEUTICO:
-- Consultar recetas.
-- Consultar medicamentos e inventario.
-- Gestionar medicamentos y sucursales.
-- Realizar operaciones de stock.
-- Gestionar dispensaciones.
-
-Las rutas de usuarios y roles requieren
-autenticacion segun las reglas configuradas.
-
-## Pruebas con Postman
-
-Se recomienda comprobar:
-
-- Inicio de sesion y obtencion del JWT.
-- Acceso con token valido.
-- Rechazo de solicitudes sin autenticacion.
-- Rechazo de tokens invalidos.
-- Restricciones segun rol.
-- Enrutamiento hacia los microservicios.
-- Respuestas HTTP de exito y error.
-
-## Persistencia
-
-El API Gateway no administra una base
-de datos propia.
-
-La persistencia se encuentra en los
-microservicios correspondientes,
-que utilizan Spring Data JPA y H2.
-
-## Proyecto
-
-RecetaYa - Java: Diseno y Construccion
-de Soluciones Nativas en Nube.
+Integración real con AWS, Docker Swarm y CI/CD pendientes.
