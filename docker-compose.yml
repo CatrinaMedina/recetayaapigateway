@@ -1,6 +1,11 @@
 name: recetaya-ev3
 
 services:
+  eureka:
+    image: recetaya-eureka:ev3
+    ports:
+      - "127.0.0.1:8761:8761"
+
 
   mysql:
     image: mysql:8.4
