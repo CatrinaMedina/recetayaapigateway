@@ -1,0 +1,82 @@
+name: recetaya-ev3
+
+services:
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      DB_USUARIOS_PASSWORD: ${DB_USUARIOS_PASSWORD}
+      DB_RECETAS_PASSWORD: ${DB_RECETAS_PASSWORD}
+      DB_INVENTARIO_PASSWORD: ${DB_INVENTARIO_PASSWORD}
+      DB_DISPENSACION_PASSWORD: ${DB_DISPENSACION_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$${DB_USUARIOS_PASSWORD} mysql -h 127.0.0.1 -u usuarios_app usuariosdb -e 'SELECT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 60s
+
+  usuarios:
+    image: recetaya-usuarios:ev3
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_URL: jdbc:mysql://mysql:3306/usuariosdb
+      DB_USERNAME: usuarios_app
+      DB_PASSWORD: ${DB_USUARIOS_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  recetas:
+    image: recetaya-recetas:ev3
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_URL: jdbc:mysql://mysql:3306/recetasdb
+      DB_USERNAME: recetas_app
+      DB_PASSWORD: ${DB_RECETAS_PASSWORD}
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  inventario:
+    image: recetaya-inventario:ev3
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_URL: jdbc:mysql://mysql:3306/inventariodb
+      DB_USERNAME: inventario_app
+      DB_PASSWORD: ${DB_INVENTARIO_PASSWORD}
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  dispensacion:
+    image: recetaya-dispensacion:ev3
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_URL: jdbc:mysql://mysql:3306/dispensaciondb
+      DB_USERNAME: dispensacion_app
+      DB_PASSWORD: ${DB_DISPENSACION_PASSWORD}
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  apigateway:
+    image: recetaya-apigateway:ev3
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - usuarios
+      - recetas
+      - inventario
+      - dispensacion
+
+volumes:
+  mysql_data:

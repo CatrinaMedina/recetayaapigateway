@@ -1,0 +1,23 @@
+#!/bin/bash
+set -e
+
+MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot <<SQL
+
+CREATE DATABASE IF NOT EXISTS usuariosdb;
+CREATE DATABASE IF NOT EXISTS recetasdb;
+CREATE DATABASE IF NOT EXISTS inventariodb;
+CREATE DATABASE IF NOT EXISTS dispensaciondb;
+
+CREATE USER IF NOT EXISTS 'usuarios_app'@'%' IDENTIFIED BY '${DB_USUARIOS_PASSWORD}';
+CREATE USER IF NOT EXISTS 'recetas_app'@'%' IDENTIFIED BY '${DB_RECETAS_PASSWORD}';
+CREATE USER IF NOT EXISTS 'inventario_app'@'%' IDENTIFIED BY '${DB_INVENTARIO_PASSWORD}';
+CREATE USER IF NOT EXISTS 'dispensacion_app'@'%' IDENTIFIED BY '${DB_DISPENSACION_PASSWORD}';
+
+GRANT ALL PRIVILEGES ON usuariosdb.* TO 'usuarios_app'@'%';
+GRANT ALL PRIVILEGES ON recetasdb.* TO 'recetas_app'@'%';
+GRANT ALL PRIVILEGES ON inventariodb.* TO 'inventario_app'@'%';
+GRANT ALL PRIVILEGES ON dispensaciondb.* TO 'dispensacion_app'@'%';
+
+FLUSH PRIVILEGES;
+
+SQL
