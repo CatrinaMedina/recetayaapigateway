@@ -1,0 +1,8 @@
+services:
+  recetas:
+    ports:
+      - "172.31.8.30:8082:8082"
+
+  inventario:
+    ports:
+      - "172.31.8.30:8083:8083"
