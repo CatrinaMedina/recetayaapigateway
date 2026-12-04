@@ -75,7 +75,7 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/usuarios", "/usuarios/**",
                     "/roles", "/roles/**"
-                ).authenticated()
+                ).denyAll()
 
                 .anyRequest().denyAll()
             )

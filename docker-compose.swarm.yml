@@ -124,7 +124,7 @@ services:
           memory: 448M
 
   apigateway:
-    image: recetaya-apigateway:ev3
+    image: recetaya-apigateway:ev3-seguridad
     environment:
       SPRING_PROFILES_ACTIVE: docker
       JWT_SECRET: ${JWT_SECRET}
