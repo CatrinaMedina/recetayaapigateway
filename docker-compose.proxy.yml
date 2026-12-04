@@ -1,0 +1,4 @@
+services:
+  apigateway:
+    ports:
+      - "172.31.8.30:8080:8080"

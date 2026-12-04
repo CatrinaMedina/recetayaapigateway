@@ -88,13 +88,24 @@ La arquitectura integra los siguientes servicios:
 
 - AWS EC2: infraestructura de ejecución de los contenedores.
 - Docker Swarm: orquestación y escalamiento de servicios.
-- AWS API Gateway: acceso externo controlado al backend.
+- AWS API Gateway: acceso HTTPS externo mediante integracion AWS_PROXY.
+- AWS Lambda recetaya-api-proxy: intermediario entre AWS API Gateway y Spring API Gateway dentro de la VPC.
 - AWS SQS: comunicación asíncrona para solicitudes de reserva.
-- AWS Lambda: procesamiento de reservas de medicamentos.
+- AWS Lambda recetaya-reserva: procesamiento asincrono de reservas de medicamentos.
 - Amazon CloudWatch: registros de ejecución de Lambda.
 - Amazon S3: almacenamiento de artefactos generados por CI/CD.
 - AWS Systems Manager: ejecución remota del despliegue.
 - GitHub Actions: automatización de compilación, pruebas y despliegue.
+
+## Configuraciones complementarias de AWS
+
+- docker-compose.ec2.yml: limites de memoria.
+- docker-compose.aws.yml: integracion con SQS.
+- docker-compose.lambda.yml: conectividad privada de Recetas e Inventario.
+- docker-compose.proxy.yml: conectividad privada del Gateway.
+
+Estos archivos corresponden al despliegue previo mediante Docker Compose.
+El despliegue final utiliza docker-compose.swarm.yml.
 
 ## Despliegue mediante Docker Swarm
 

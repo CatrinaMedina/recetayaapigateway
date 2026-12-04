@@ -1,0 +1,6 @@
+services:
+  recetas:
+    environment:
+      SQS_ENABLED: "true"
+      AWS_REGION: us-east-1
+      SQS_QUEUE_URL: https://sqs.us-east-1.amazonaws.com/257513036260/recetaya-reservas

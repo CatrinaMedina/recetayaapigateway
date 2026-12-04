@@ -1,0 +1,34 @@
+services:
+  mysql:
+    mem_limit: 512m
+    memswap_limit: 768m
+
+  eureka:
+    mem_limit: 384m
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms32m -Xmx160m -XX:+UseSerialGC"
+
+  usuarios:
+    mem_limit: 448m
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms32m -Xmx160m -XX:+UseSerialGC"
+
+  recetas:
+    mem_limit: 448m
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms32m -Xmx160m -XX:+UseSerialGC"
+
+  inventario:
+    mem_limit: 448m
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms32m -Xmx160m -XX:+UseSerialGC"
+
+  dispensacion:
+    mem_limit: 448m
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms32m -Xmx160m -XX:+UseSerialGC"
+
+  apigateway:
+    mem_limit: 384m
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms32m -Xmx160m -XX:+UseSerialGC"
