@@ -33,3 +33,10 @@ build/
 .vscode/
 
 .env
+
+# Archivos sensibles y respaldos locales
+.env.*
+!.env.example
+*.pem
+*.key
+*.bak
