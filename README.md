@@ -252,3 +252,62 @@ La solución se encuentra desplegada y probada en AWS mediante Docker Swarm.
 Se verificaron la comunicación entre microservicios, la autenticación, el escalamiento horizontal, el procesamiento asíncrono con SQS y Lambda, el despliegue continuo de Inventario y el flujo integral de creación, reserva y dispensación de una receta.
 
 El entorno utiliza recursos académicos de AWS Academy y requiere credenciales temporales vigentes.
+
+## Script de inicializacion y administracion de Docker Swarm
+
+El archivo scripts/swarm.sh centraliza las operaciones de
+inicializacion, incorporacion de nodos, validacion, despliegue
+y consulta del cluster.
+
+### Inicializar el manager
+
+Desde el nodo manager:
+
+    bash scripts/swarm.sh manager 172.31.8.30
+
+### Incorporar un worker
+
+Obtener el token desde el manager:
+
+    sudo docker swarm join-token -q worker
+
+Desde el nodo worker, con el repositorio disponible:
+
+    bash scripts/swarm.sh worker 172.31.8.30
+
+El script solicita el token de forma interactiva.
+El token no debe almacenarse en GitHub.
+
+### Validar la configuracion
+
+Desde el manager, con el archivo .env configurado:
+
+    bash scripts/swarm.sh validate
+
+### Desplegar los servicios
+
+Con las imagenes disponibles en los nodos correspondientes
+y el volumen persistente previamente preparado:
+
+    bash scripts/swarm.sh deploy
+
+El script conserva la imagen de Inventario desplegada por CI/CD.
+
+### Consultar el estado del cluster
+
+    bash scripts/swarm.sh status
+
+### Resultados de validacion
+
+El 4 de diciembre de 2026 se verifico:
+
+- Sintaxis Bash del script.
+- Configuracion del archivo Docker Compose para Swarm.
+- Dos nodos en estado Ready y Active.
+- Manager en estado Leader.
+- Siete servicios con replicas 1/1.
+- Conservacion de la imagen de Inventario generada por CI/CD.
+
+Las operaciones de inicializacion y despliegue del nuevo script
+no se ejecutaron nuevamente para evitar alterar el cluster existente.
+
