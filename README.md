@@ -311,3 +311,24 @@ El 4 de diciembre de 2026 se verifico:
 Las operaciones de inicializacion y despliegue del nuevo script
 no se ejecutaron nuevamente para evitar alterar el cluster existente.
 
+
+### Incorporar un manager adicional
+
+Desde un manager existente, obtener el token de incorporación:
+
+    sudo docker swarm join-token manager
+
+Desde el nuevo nodo, ejecutar el comando generado:
+
+    sudo docker swarm join --token TOKEN_MANAGER 172.31.8.30:2377
+
+Verificar la incorporación desde el manager:
+
+    sudo docker node ls
+
+El token debe mantenerse privado. Para mantener el quorum y tolerar
+fallos de un manager, se recomienda utilizar tres nodos manager.
+
+El entorno académico actual utiliza un manager y un worker.
+La incorporación de managers adicionales se documenta como
+procedimiento de administración, pero no se ha ejecutado.
